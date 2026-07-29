@@ -1,49 +1,78 @@
-const inputbox = document.getElementById("input");
-const addTask = document.getElementById("button");
-const list = document.getElementById("ul");
+let seconds = 0;
+let minutes = 0;
+let hours = 0;
 
-let todo = [];
+let timer = null;
 
-function addToDo() {
-    const task = inputbox.value.trim();
+const display = document.querySelector(".display");
+const startBtn = document.querySelector(".start");
+const stopBtn = document.querySelector(".stop");
+const lapBtn = document.querySelector(".lap");
+const resetBtn = document.querySelector(".reset");
+const lapsList = document.querySelector(".laps");
 
-    if (task === "") {
+function updateDisplay() {
+    let h = hours < 10 ? "0" + hours : hours;
+    let m = minutes < 10 ? "0" + minutes : minutes;
+    let s = seconds < 10 ? "0" + seconds : seconds;
+
+    display.textContent = `${h}:${m}:${s}`;
+}
+
+function startTimer() {
+    if (timer !== null) {
         return;
     }
 
-    todo.push(task);
-    inputbox.value = "";
-    renderTodo();
+    timer = setInterval(function () {
+        seconds++;
+
+        if (seconds === 60) {
+            seconds = 0;
+            minutes++;
+        }
+
+        if (minutes === 60) {
+            minutes = 0;
+            hours++;
+        }
+
+        updateDisplay();
+    }, 1000);
 }
 
-function createTodo(item, index) {
+function stopTimer() {
+    clearInterval(timer);
+    timer = null;
+}
+
+function resetTimer() {
+    stopTimer();
+
+    seconds = 0;
+    minutes = 0;
+    hours = 0;
+
+    updateDisplay();
+
+    lapsList.innerHTML = "";
+}
+
+function addLap() {
+    if (timer === null) {
+        return;
+    }
+
     const li = document.createElement("li");
-    li.innerText = item;
 
-    const deleteBtn = document.createElement("button");
-    deleteBtn.innerText = "Delete";
+    li.textContent = `Lap ${lapsList.children.length + 1} - ${display.textContent}`;
 
-    deleteBtn.addEventListener("click", () => {
-        deleteList(index);
-    });
-
-    li.appendChild(deleteBtn);
-
-    return li;
+    lapsList.appendChild(li);
 }
 
-function deleteList(index) {
-    todo.splice(index, 1);
-    renderTodo();
-}
+startBtn.addEventListener("click", startTimer);
+stopBtn.addEventListener("click", stopTimer);
+resetBtn.addEventListener("click", resetTimer);
+lapBtn.addEventListener("click", addLap);
 
-function renderTodo() {
-    list.innerHTML = "";
-
-    todo.forEach((item, index) => {
-        const li = createTodo(item, index);
-        list.appendChild(li);
-    });
-}
-
-addTask.addEventListener("click", addToDo);
+updateDisplay();
